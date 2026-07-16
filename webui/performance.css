@@ -1,0 +1,45 @@
+.catalog-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 400px;
+}
+
+.catalog-cover[data-cover] {
+  background-image: linear-gradient(135deg, #303550, #22263a);
+  transition: filter .2s ease, opacity .2s ease;
+}
+
+.catalog-cover[data-cover]:not(.cover-ready) {
+  filter: saturate(.65);
+  opacity: .78;
+}
+
+.catalog-installed-action {
+  min-width: 76px;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 9px;
+  border: 1px solid rgba(67, 217, 163, .3);
+  border-radius: 8px;
+  color: #77e5bd;
+  background: rgba(67, 217, 163, .08);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.catalog-card.is-installed .catalog-actions .button {
+  padding-inline: 9px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-card,
+  .catalog-cover,
+  .prerequisite-dialog {
+    animation: none !important;
+    transition: none !important;
+  }
+}

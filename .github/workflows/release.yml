@@ -1,0 +1,43 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install build tools
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m unittest -q
+      - name: Build executable
+        run: python -m PyInstaller --clean --noconfirm PAYDAY3ModManager.spec
+      - name: Create checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/PAYDAY3ModManager.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  PAYDAY3ModManager.exe" | Set-Content dist/PAYDAY3ModManager.exe.sha256 -Encoding ascii
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PAYDAY3ModManager-windows
+          path: |
+            dist/PAYDAY3ModManager.exe
+            dist/PAYDAY3ModManager.exe.sha256
+      - name: Attach files to tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload $env:GITHUB_REF_NAME dist/PAYDAY3ModManager.exe dist/PAYDAY3ModManager.exe.sha256 --clobber

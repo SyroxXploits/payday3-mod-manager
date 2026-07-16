@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+.pytest_cache/
+.coverage
+build/
+dist/
+.audit-*/
+.batch-audit/
+*.tmp

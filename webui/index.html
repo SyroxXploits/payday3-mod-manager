@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PAYDAY 3 Mod Manager</title>
+  <link rel="icon" type="image/png" href="/assets/app-logo.png">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/download.css">
+  <link rel="stylesheet" href="/branding.css">
+  <link rel="stylesheet" href="/file-picker.css">
+  <link rel="stylesheet" href="/performance.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="/assets/app-logo.png" alt="PAYDAY 3 Mod Manager logo">
+        <div class="brand-copy"><span>PAYDAY 3</span><strong>Mod Manager</strong></div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="library"><span class="nav-icon">▦</span>Library<span id="nav-count" class="nav-count">0</span></button>
+        <button class="nav-item" data-page="multiplayer"><span class="nav-icon">◉</span>Multiplayer</button>
+        <button class="nav-item" data-page="sources"><span class="nav-icon">◇</span>Discover</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="profile-card">
+        <div class="profile-copy"><span>ACTIVE PROFILE</span><strong id="sidebar-profile">Default</strong></div>
+        <span class="online-dot"></span>
+      </div>
+      <div class="privacy-note">Runs locally on this PC</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="page-eyebrow">MOD LIBRARY</p>
+          <h1 id="page-title">Your collection</h1>
+        </div>
+        <div class="top-actions">
+          <label class="search-wrap" id="global-search-wrap">
+            <span>⌕</span><input id="search" type="search" placeholder="Search your mods..." autocomplete="off">
+            <kbd>Ctrl K</kbd>
+          </label>
+          <button class="icon-button" id="refresh" title="Refresh library">↻</button>
+          <div class="launch-buttons" id="launch-buttons">
+            <button class="button clean-launch-button" id="launch-clean" title="Temporarily remove managed mods and launch PAYDAY 3"><span>▶</span><span>Launch without mods</span></button>
+            <button class="button play-button" id="launch-modded" title="Apply this profile and launch PAYDAY 3 with mod support"><span>▶</span><span>Launch modded</span></button>
+          </div>
+          <button class="button play-button running hidden" id="game-control" title="Stop PAYDAY 3"><span id="game-control-icon">■</span><span id="game-control-label">Stop</span></button>
+          <button class="button primary" id="apply-profile"><span>▶</span>Apply profile</button>
+        </div>
+      </header>
+
+      <div class="activity-track"><div id="activity-bar"></div></div>
+
+      <section class="page active" id="page-library">
+        <div id="mod-health" class="mod-health healthy">
+          <span id="mod-health-icon" class="mod-health-icon">✓</span>
+          <div class="mod-health-copy">
+            <strong id="mod-health-title">Automatic mod check passed</strong>
+            <p id="mod-health-message">Enabled packages will be checked before PAYDAY 3 starts.</p>
+            <div id="mod-health-issues" class="mod-health-issues hidden"></div>
+          </div>
+          <button class="button warning hidden" id="disable-error-mods">Disable broken mods</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon purple">▦</span><div><strong id="stat-total">0</strong><span>Installed mods</span></div></div>
+          <div class="stat-card"><span class="stat-icon green">✓</span><div><strong id="stat-enabled">0</strong><span>Enabled</span></div></div>
+          <div class="stat-card"><span class="stat-icon blue">◉</span><div><strong id="stat-client">0</strong><span>Client-side</span></div></div>
+          <div class="stat-card"><span class="stat-icon amber">◆</span><div><strong id="stat-shared">0</strong><span>Shared</span></div></div>
+        </div>
+
+        <div class="section-heading">
+          <div><h2>Installed mods</h2><p>Enable packages for the active profile, then apply when ready.</p></div>
+          <div class="segmented-actions">
+            <button class="button ghost" id="disable-all">Disable all</button>
+            <button class="button ghost" id="enable-all">Enable all</button>
+            <button class="button soft" id="import-mod">＋ Import ZIP</button>
+            <input type="file" id="import-input" accept=".zip" hidden>
+          </div>
+        </div>
+
+        <div id="mods-grid" class="mods-grid"></div>
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-orb">＋</div><h2>Your library is empty</h2>
+          <p>Import a reviewed package or browse a trusted PAYDAY 3 source.</p>
+          <button class="button primary" id="empty-import">Import your first mod</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-multiplayer">
+        <div class="hero-card multiplayer-hero">
+          <div><span class="hero-kicker">ONLINE MULTIPLAYER</span><h2>Lobby-ready mod checks</h2><p>Client-side mods may differ. Shared packages must match every player before launch.</p></div>
+          <div class="multiplayer-hero-actions"><div class="hero-signal"><i></i><i></i><i></i></div><button class="button primary" id="run-preflight">Run preflight</button></div>
+        </div>
+        <div class="online-checks" id="online-checks">
+          <div class="online-check pending" data-check="game"><span class="check-icon">1</span><div><strong>Game folder</strong><small>Not checked yet</small></div></div>
+          <div class="online-check pending" data-check="packages"><span class="check-icon">2</span><div><strong>Enabled packages</strong><small>Not checked yet</small></div></div>
+          <div class="online-check pending" data-check="deployment"><span class="check-icon">3</span><div><strong>Deployment</strong><small>Not checked yet</small></div></div>
+          <div class="online-check pending" data-check="relay"><span class="check-icon">4</span><div><strong>Relay</strong><small>Not checked yet</small></div></div>
+        </div>
+        <div class="two-column">
+          <div class="panel">
+            <div class="panel-title"><div><h3>Connection</h3><p>The default local relay starts automatically. Use a remote HTTPS relay for internet groups.</p></div><div class="relay-state"><i id="relay-dot"></i><span id="relay-state">Not tested</span></div></div>
+            <label class="field"><span>Relay URL</span><input id="relay-url" placeholder="http://127.0.0.1:8787"></label>
+            <label class="field"><span>Display name</span><input id="player-name" placeholder="Player"></label>
+            <div class="button-row"><button class="button soft wide" id="save-settings">Save settings</button><button class="button ghost" id="test-relay">Test relay</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><div><h3>Session</h3><p>Create a lobby or join with a code.</p></div><span id="session-status" class="status-pill neutral">Not connected</span></div>
+            <label class="field"><span>Session code</span><div class="input-action"><input id="session-code" list="recent-session-codes" maxlength="12" autocomplete="off" placeholder="ENTER CODE"><button id="copy-code">Copy</button></div></label>
+            <datalist id="recent-session-codes"></datalist>
+            <div class="button-row"><button class="button primary" id="create-session">Create session</button><button class="button soft" id="join-session">Join & check in</button></div>
+            <div class="session-tools hidden" id="session-tools">
+              <div class="session-facts"><div><span>Your role</span><strong id="session-role">—</strong></div><div><span>Players</span><strong id="session-players">—</strong></div><div><span>Expires</span><strong id="session-expiry">—</strong></div></div>
+              <div class="button-row session-actions"><button class="button ghost small" id="copy-invite">Copy invite</button><button class="button ghost small" id="recheck-session">Re-check mods</button><button class="button danger small" id="leave-session">Leave</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel compatibility-panel hidden" id="compatibility-panel">
+          <div class="panel-title"><div><h3>Compatibility details</h3><p id="compatibility-copy">Your shared packages match this session.</p></div><span id="compatibility-status" class="status-pill match">Match</span></div>
+          <div class="compatibility-summary" id="compatibility-summary"></div>
+          <div class="compatibility-list" id="compatibility-list"></div>
+        </div>
+        <div class="panel roster-panel">
+          <div class="panel-title"><div><h3>Readiness roster</h3><p>Every shared-package fingerprint should report MATCH. Stale players are highlighted automatically.</p></div><div class="roster-controls"><label class="auto-refresh"><input type="checkbox" id="auto-refresh-roster" checked><span></span>Auto refresh</label><button class="button ghost small" id="refresh-roster">Refresh now</button></div></div>
+          <div class="roster-summary"><span><i class="match"></i><strong id="roster-match">0</strong> ready</span><span><i class="mismatch"></i><strong id="roster-mismatch">0</strong> mismatch</span><span><i class="stale"></i><strong id="roster-stale">0</strong> stale</span><small id="roster-updated">Not refreshed</small></div>
+          <div id="roster" class="roster"><div class="roster-empty">Create a session to see player readiness.</div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-sources">
+        <div class="catalog-toolbar">
+          <div><span class="hero-kicker">MOD CATALOGUE</span><h2>Find and install PAYDAY 3 mods</h2><p>Browse ModWorkshop or Nexus Mods without leaving the manager.</p></div>
+          <div class="catalog-controls">
+            <label class="catalog-search"><span>&#9906;</span><input id="catalog-search" placeholder="Search catalogue..."></label>
+            <div class="scope-filter" role="group" aria-label="Online compatibility">
+              <button type="button" class="scope-filter-button active" data-catalog-scope="all" aria-pressed="true">All</button>
+              <button type="button" class="scope-filter-button" data-catalog-scope="multiplayer" aria-pressed="false"><span class="scope-filter-dot multiplayer"></span>Multiplayer</button>
+              <button type="button" class="scope-filter-button" data-catalog-scope="offline" aria-pressed="false"><span class="scope-filter-dot offline"></span>Offline</button>
+            </div>
+            <select id="catalog-sort" aria-label="Sort catalogue"><option value="bumped_at">Recently updated</option><option value="downloads">Most downloaded</option><option value="likes">Most liked</option><option value="published_at">Newest</option></select>
+            <button class="icon-button" id="catalog-refresh" title="Refresh catalogue">&#8635;</button>
+          </div>
+        </div>
+        <div class="catalog-provider-bar">
+          <div class="provider-tabs"><button class="provider-tab active" data-catalog-source="modworkshop"><span class="provider-logo mws-logo">MW</span>ModWorkshop</button><button class="provider-tab" data-catalog-source="nexus"><span class="provider-logo nexus-logo">N</span>Nexus Mods</button></div>
+          <span id="catalog-source-status">Public catalogue</span>
+        </div>
+        <div id="nexus-auth" class="nexus-auth hidden">
+          <div><strong id="nexus-auth-title">Connect Nexus Mods</strong><p id="nexus-auth-copy">Paste the complete value shown under Personal API Key in Account Settings &gt; API Access. Nexus keys can contain symbols such as +, =, and --.</p><p id="nexus-credential-help" class="nexus-credential-help" aria-live="polite">Rejected credentials are cleared. Accepted keys are saved only when Remember securely is enabled.</p></div>
+          <div class="nexus-auth-actions"><input id="nexus-api-key" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="nexus-credential-help" placeholder="Personal API key"><label class="remember-key"><input id="nexus-remember" type="checkbox" checked><span></span>Remember securely</label><button class="button primary" id="nexus-connect">Connect</button><button class="button ghost hidden" id="nexus-disconnect">Disconnect & forget</button><button class="button ghost" id="nexus-key-help">Get key</button></div>
+        </div>
+        <div class="catalog-summary"><span id="catalog-total">Loading catalogue...</span><span id="catalog-loaded"></span></div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+        <div id="catalog-empty" class="empty-state hidden"><div class="empty-orb">?</div><h2>No matching mods loaded</h2><p id="catalog-empty-copy">Try another search or compatibility filter.</p></div>
+        <div id="catalog-loader" class="catalog-loader"><span aria-hidden="true"></span><strong>Scroll to load more</strong><button type="button" class="button ghost small" id="catalog-load-more">Load more</button></div>
+        <div class="notice"><span>&#9432;</span><div><strong>Install is separate from enable</strong><p>Install downloads a package into your library. Enable adds it to this profile. Apply profile copies enabled files into PAYDAY 3.</p></div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="settings-grid">
+          <div class="panel profile-management">
+            <div class="panel-title"><div><h3>Mod profiles</h3><p>Keep separate mod setups and switch without changing your library.</p></div><span class="valid-badge" id="profile-count">1 PROFILE</span></div>
+            <div class="profile-controls">
+              <label class="field"><span>Active profile</span><select id="profile-select" aria-label="Active mod profile"></select></label>
+              <label class="field"><span>New profile name</span><input id="profile-name" maxlength="40" placeholder="For example: Multiplayer"></label>
+              <div class="button-row profile-actions"><button class="button primary" id="profile-create">New blank</button><button class="button soft" id="profile-duplicate">Duplicate active</button><button class="button danger" id="profile-delete">Delete active</button></div>
+            </div>
+          </div>
+          <div class="panel path-panel">
+            <div class="panel-title"><div><h3>Package library</h3><p>Where imported package folders are stored.</p></div><span class="valid-badge">AUTO</span></div>
+            <div class="path-value" id="library-path"></div>
+            <div class="button-row"><button class="button soft" data-browse="library">Choose folder</button><button class="button ghost" data-open="library">Open folder</button></div>
+          </div>
+          <div class="panel path-panel">
+            <div class="panel-title"><div><h3>PAYDAY 3 installation</h3><p>Detected automatically from configured Steam libraries.</p></div><span class="valid-badge" id="game-path-badge">AUTO</span></div>
+            <div class="path-value" id="game-path"></div>
+            <div class="button-row"><button class="button soft" data-browse="game">Choose folder</button><button class="button ghost" data-open="game">Open folder</button></div>
+          </div>
+          <div class="panel path-panel ue4ss-settings-card">
+            <div class="panel-title"><div><h3>PD3 UE4SS mod loader</h3><p>Required for Lua plugins and reliable modded launches.</p></div><span class="valid-badge" id="ue4ss-settings-badge">CHECKING</span></div>
+            <div class="path-value" id="ue4ss-settings-path">Checking PAYDAY 3...</div>
+            <div class="button-row"><button class="button primary" id="ue4ss-settings-install">Install from ModWorkshop</button><button class="button ghost" id="ue4ss-source-page">Source page</button></div>
+          </div>
+        </div>
+        <div class="panel danger-panel"><div><h3>Clean online mode</h3><p>Removes only manager-deployed package files and disables recorded UE4SS entries. Your library is untouched.</p></div><button class="button warning" id="clean-online">Prepare clean online</button></div>
+      </section>
+    </main>
+  </div>
+
+  <aside id="mod-drawer" class="mod-drawer">
+    <button class="drawer-close" id="drawer-close">×</button>
+    <div id="drawer-art" class="drawer-art"><span id="drawer-initials">MOD</span></div>
+    <div class="drawer-content">
+      <div class="drawer-badges"><span id="drawer-scope"></span><span id="drawer-version"></span></div>
+      <h2 id="drawer-title"></h2><p id="drawer-author" class="drawer-author"></p>
+      <p id="drawer-description" class="drawer-description"></p>
+      <div class="drawer-meta"><div><span>Deployment</span><strong id="drawer-type"></strong></div><div><span>Compatibility</span><strong id="drawer-multiplayer"></strong></div><div><span>Dependencies</span><strong id="drawer-dependencies"></strong></div></div>
+      <div class="drawer-actions"><button class="button primary" id="drawer-toggle"></button><button class="button danger" id="drawer-uninstall">Uninstall</button><button class="button soft" id="drawer-source">Source page</button></div>
+    </div>
+  </aside>
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <aside id="catalog-detail-drawer" class="mod-drawer catalog-detail-drawer" aria-label="Mod details">
+    <button class="drawer-close" id="catalog-detail-close" aria-label="Close mod details">×</button>
+    <div id="catalog-detail-art" class="catalog-detail-art">
+      <span id="catalog-detail-source" class="catalog-detail-source">SOURCE</span>
+      <span id="catalog-detail-installed" class="catalog-detail-installed hidden">INSTALLED</span>
+      <div class="catalog-detail-art-fallback" id="catalog-detail-initials">MOD</div>
+    </div>
+    <div class="drawer-content catalog-detail-content">
+      <span id="catalog-detail-category" class="catalog-detail-category"></span>
+      <h2 id="catalog-detail-title"></h2>
+      <p id="catalog-detail-author" class="drawer-author"></p>
+      <div id="catalog-detail-tags" class="catalog-detail-tags"></div>
+      <div id="catalog-detail-gallery" class="catalog-detail-gallery hidden" aria-label="Mod images"></div>
+      <div class="catalog-detail-stats">
+        <div><span>Downloads</span><strong id="catalog-detail-downloads">0</strong></div>
+        <div><span>Likes</span><strong id="catalog-detail-likes">0</strong></div>
+        <div><span>Views</span><strong id="catalog-detail-views">—</strong></div>
+        <div><span>Version</span><strong id="catalog-detail-version">—</strong></div>
+        <div><span>Status</span><strong id="catalog-detail-status">Available</strong></div>
+      </div>
+      <div id="catalog-detail-scope-note" class="catalog-detail-scope-note"><span id="catalog-detail-scope-icon">◉</span><div><strong id="catalog-detail-scope-title">Offline</strong><p id="catalog-detail-scope-copy"></p></div></div>
+      <div class="catalog-detail-section"><span class="catalog-detail-label">Description</span><p id="catalog-detail-description" class="drawer-description"></p></div>
+      <details id="catalog-detail-instructions" class="catalog-detail-more hidden"><summary>Installation instructions</summary><p id="catalog-detail-instructions-text"></p></details>
+      <details id="catalog-detail-changelog" class="catalog-detail-more hidden"><summary>Changelog</summary><p id="catalog-detail-changelog-text"></p></details>
+      <div class="catalog-detail-notice"><span>ⓘ</span><p>Installing adds the package to your library. Enable it separately, review its multiplayer scope, then apply your profile.</p></div>
+      <div class="drawer-actions catalog-detail-actions"><button class="button primary" id="catalog-detail-primary"></button><button class="button soft hidden" id="catalog-detail-files">Manage files</button><button class="button danger hidden" id="catalog-detail-uninstall">Uninstall</button><button class="button soft" id="catalog-detail-page">Source page</button></div>
+    </div>
+  </aside>
+  <div id="catalog-detail-backdrop" class="drawer-backdrop"></div>
+  <div id="ue4ss-backdrop" class="prerequisite-backdrop" aria-hidden="true">
+    <section class="prerequisite-dialog" role="dialog" aria-modal="true" aria-labelledby="ue4ss-title">
+      <div class="prerequisite-icon" aria-hidden="true">U4</div>
+      <span class="hero-kicker">REQUIRED MOD LOADER</span>
+      <h2 id="ue4ss-title">Install PD3 UE4SS</h2>
+      <p>Lua plugins and many PAYDAY 3 mods need UE4SS. The manager can install the approved <strong>PD3 UE4SS / Allow Pak Mods</strong> package from ModWorkshop automatically.</p>
+      <div class="prerequisite-source"><span>✓</span><div><strong>Trusted source</strong><small>ModWorkshop mod 44048 · files are verified after installation</small></div></div>
+      <div id="ue4ss-progress" class="prerequisite-progress hidden"><div><span id="ue4ss-progress-stage">Preparing download</span><b id="ue4ss-progress-percent">0%</b></div><i><span id="ue4ss-progress-fill"></span></i></div>
+      <div class="prerequisite-actions"><button class="button ghost" id="ue4ss-later">Later</button><button class="button primary" id="ue4ss-install">Install UE4SS</button></div>
+      <small class="prerequisite-reminder">If you choose Later, this reminder returns the next time the manager starts.</small>
+    </section>
+  </div>
+  <div id="launch-warning-backdrop" class="launch-warning-backdrop" aria-hidden="true">
+    <section id="launch-warning" class="launch-warning" role="dialog" aria-modal="true" aria-labelledby="launch-warning-title">
+      <div class="launch-warning-title-row"><span>⚠</span><strong id="launch-warning-title">Missing launch option</strong></div>
+      <p><code>-fileopenlog</code> is required for most PAK mods to load correctly. The manager will add it automatically for this launch.</p>
+      <div class="launch-warning-actions">
+        <label class="launch-warning-remember"><input type="checkbox" id="launch-warning-hide"><span></span>Don’t show again</label>
+        <button class="button soft" id="launch-warning-cancel">Cancel</button>
+        <button class="button launch-anyway" id="launch-warning-confirm">Launch anyway</button>
+      </div>
+    </section>
+  </div>
+  <div id="file-picker-backdrop" class="file-picker-backdrop" aria-hidden="true">
+    <section id="file-picker" class="file-picker" role="dialog" aria-modal="true" aria-labelledby="file-picker-title">
+      <header class="file-picker-header">
+        <div><strong id="file-picker-title">Install files</strong><p id="file-picker-subtitle">Select which files to install.</p></div>
+        <button type="button" class="file-picker-close" id="file-picker-x" aria-label="Close">&times;</button>
+      </header>
+      <div class="file-picker-accent" aria-hidden="true"></div>
+      <div id="file-picker-list" class="file-picker-list"></div>
+      <footer class="file-picker-footer">
+        <span id="file-picker-note">Installed files stay selected.</span>
+        <button type="button" class="button soft" id="file-picker-cancel">Close</button>
+        <button type="button" class="button primary" id="file-picker-install">Install selected</button>
+      </footer>
+    </section>
+  </div>
+  <div id="download-tray" class="download-tray hidden" role="status" aria-live="polite">
+    <div class="download-tray-heading">
+      <div><span id="download-label">DOWNLOADING MOD</span><strong id="download-name">Preparing package</strong></div>
+      <b id="download-percent">0%</b>
+    </div>
+    <div id="download-progress" class="download-progress"><i id="download-progress-fill"></i></div>
+    <p id="download-stage">Connecting to the trusted source…</p>
+  </div>
+  <div id="toast-stack" class="toast-stack"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

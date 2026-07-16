@@ -1,0 +1,33 @@
+.download-tray {
+  position: fixed;
+  z-index: 190;
+  right: 18px;
+  bottom: 18px;
+  width: min(390px, calc(100vw - 36px));
+  padding: 15px 16px 13px;
+  border: 1px solid #39413e;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #23262c, #191c20);
+  box-shadow: 0 24px 65px rgba(0, 0, 0, .48);
+  animation: downloadTrayIn .25s cubic-bezier(.2, .8, .2, 1);
+}
+.download-tray-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.download-tray-heading span, .download-tray-heading strong { display: block; }
+.download-tray-heading span { margin-bottom: 4px; color: var(--green); font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+.download-tray-heading strong { max-width: 285px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.download-tray-heading b { color: #c8f8e7; font-size: 12px; }
+.download-progress { height: 7px; margin-top: 13px; overflow: hidden; border-radius: 8px; background: #101216; }
+.download-progress i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--green)); box-shadow: 0 0 13px rgba(67, 217, 163, .42); transition: width .22s ease; }
+.download-progress.indeterminate i { width: 35%; animation: downloadIndeterminate 1.05s ease-in-out infinite; }
+.download-tray p { margin: 8px 0 0; color: #969aa5; font-size: 10px; }
+.download-tray.complete { border-color: rgba(67, 217, 163, .45); }
+.download-tray.error { border-color: rgba(243, 109, 119, .55); }
+.download-tray.error .download-tray-heading span, .download-tray.error .download-tray-heading b { color: #ff9ca4; }
+.download-tray.error .download-progress i { background: var(--red); }
+.catalog-card.is-downloading { border-color: rgba(67, 217, 163, .65); box-shadow: 0 0 0 2px rgba(67, 217, 163, .08); }
+.catalog-card.is-downloading .catalog-actions .button:first-child { position: relative; overflow: hidden; color: #d9fff1; background: #273730; cursor: wait; }
+.catalog-card.is-downloading .catalog-actions .button:first-child::after { content: ""; position: absolute; left: 0; bottom: 0; width: 42%; height: 2px; background: var(--green); animation: cardDownload 1s ease-in-out infinite; }
+@keyframes downloadTrayIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes downloadIndeterminate { from { transform: translateX(-115%); } to { transform: translateX(330%); } }
+@keyframes cardDownload { from { transform: translateX(-110%); } to { transform: translateX(350%); } }
+@media (max-width: 620px) { .download-tray { right: 12px; bottom: 12px; width: calc(100vw - 24px); } }

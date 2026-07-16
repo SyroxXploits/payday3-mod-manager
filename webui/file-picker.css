@@ -1,0 +1,119 @@
+.file-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 170;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 5, 8, .76);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+
+.file-picker-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.file-picker {
+  width: min(650px, 100%);
+  max-height: min(760px, calc(100vh - 48px));
+  overflow: hidden;
+  color: #f4f6f8;
+  background: #181b20;
+  border: 1px solid rgba(100, 224, 185, .42);
+  border-radius: 16px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255, 255, 255, .025) inset;
+  transform: translateY(14px) scale(.985);
+  transition: transform .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+.file-picker-backdrop.open .file-picker { transform: translateY(0) scale(1); }
+
+.file-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px 18px;
+}
+
+.file-picker-header strong { font-size: 18px; }
+.file-picker-header p { margin: 6px 0 0; color: #9ca6b5; font-size: 13px; }
+.file-picker-close { border: 0; background: transparent; color: #8993a2; font-size: 25px; line-height: 1; cursor: pointer; }
+.file-picker-close:hover { color: #fff; transform: rotate(6deg); }
+.file-picker-accent { width: 72px; height: 3px; background: linear-gradient(90deg, #59e1b3, #56aee8); border-radius: 0 4px 4px 0; }
+
+.file-picker-list {
+  display: grid;
+  gap: 10px;
+  max-height: min(480px, calc(100vh - 250px));
+  overflow: auto;
+  padding: 14px 18px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #4e5968 transparent;
+}
+
+.source-file {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid #303640;
+  border-radius: 12px;
+  background: #1d2127;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.source-file:hover { border-color: #465261; background: #20252c; transform: translateY(-1px); }
+.source-file.selected { border-color: rgba(89, 225, 179, .65); background: rgba(52, 104, 88, .17); }
+.source-file.installed { opacity: .78; cursor: default; }
+.source-file input { position: absolute; opacity: 0; pointer-events: none; }
+.source-file-check {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+  border: 1px solid #667181;
+  border-radius: 5px;
+  color: #0c1411;
+  font-size: 13px;
+  font-weight: 900;
+  background: #14171b;
+}
+.source-file input:checked + .source-file-check { border-color: #61e2b7; background: #61e2b7; }
+.source-file input:checked + .source-file-check::after { content: "\2713"; }
+.source-file.single .source-file-check { border-radius: 50%; }
+.source-file.single input:checked + .source-file-check::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #102019; }
+.source-file-copy { min-width: 0; }
+.source-file-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.source-file-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-file-installed { color: #60dfb4; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.source-file-description { margin: 7px 0 0; color: #aab3c0; font-size: 12px; line-height: 1.45; }
+.source-file-meta { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 9px; color: #7f8998; font-size: 11px; }
+.source-file-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+.file-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid #2a3038;
+  background: #16191e;
+}
+.file-picker-footer > span { margin-right: auto; color: #7f8998; font-size: 11px; }
+.file-picker-footer .button { min-width: 104px; }
+
+@media (max-width: 620px) {
+  .file-picker-backdrop { padding: 10px; align-items: end; }
+  .file-picker { max-height: calc(100vh - 20px); border-radius: 16px 16px 10px 10px; }
+  .file-picker-footer { flex-wrap: wrap; }
+  .file-picker-footer > span { width: 100%; }
+}
