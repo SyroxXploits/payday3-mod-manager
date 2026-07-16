@@ -142,3 +142,10 @@ If you want to play without manager-deployed packages, close the game and press 
 ## Safety and scope
 
 The manager does not touch game networking, lobbies, achievements, anti-cheat, or credentials. The relay transfers no game data or mod files. It is built for consenting groups synchronizing allowed client-side content; it is not a way to force incompatible or unsafe mods into public multiplayer.
+
+## Project policies
+
+- [Privacy](PRIVACY.md)
+- [Security](SECURITY.md)
+- [Code signing](CODE_SIGNING_POLICY.md)
+- [MIT License](LICENSE)
