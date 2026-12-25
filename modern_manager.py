@@ -13,7 +13,6 @@ import re
 import shutil
 import subprocess
 import struct
-import tempfile
 import threading
 import time
 import urllib.error
@@ -22,7 +21,7 @@ import urllib.request
 import uuid
 import webbrowser
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -97,15 +96,18 @@ class Service:
         process_names = ("PAYDAY3-Win64-Shipping.exe", "PAYDAY3Client-Win64-Shipping.exe")
         found: set[int] = set()
         for name in process_names:
-            result = subprocess.run(
-                ["tasklist", "/FI", f"IMAGENAME eq {name}", "/FO", "CSV", "/NH"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=8,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
+            try:
+                result = subprocess.run(
+                    ["tasklist", "/FI", f"IMAGENAME eq {name}", "/FO", "CSV", "/NH"],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=8,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                continue
             for row in csv.reader(result.stdout.splitlines()):
                 if len(row) >= 2 and row[0].casefold() == name.casefold():
                     try:
@@ -304,22 +306,28 @@ class Service:
             self.game_starting_until = 0.0
             return "PAYDAY 3 is not running."
         for process_id in processes:
-            result = subprocess.run(
-                ["taskkill", "/PID", str(process_id), "/T"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=12,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
-            if result.returncode and process_id in self.game_processes():
-                subprocess.run(
-                    ["taskkill", "/PID", str(process_id), "/T", "/F"],
+            try:
+                result = subprocess.run(
+                    ["taskkill", "/PID", str(process_id), "/T"],
                     capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     timeout=12,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+            if result.returncode and process_id in self.game_processes():
+                try:
+                    subprocess.run(
+                        ["taskkill", "/PID", str(process_id), "/T", "/F"],
+                        capture_output=True,
+                        timeout=12,
+                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    )
+                except (OSError, subprocess.TimeoutExpired):
+                    continue
         self.game_starting_until = 0.0
         return "Stopped PAYDAY 3."
 
@@ -1092,7 +1100,12 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def read_json(self) -> dict[str, Any]:
-        length = int(self.headers.get("Content-Length", "0"))
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as error:
+            raise ValueError("Invalid Content-Length") from error
+        if length < 0:
+            raise ValueError("Invalid Content-Length")
         if length > 2_000_000:
             raise ValueError("Request is too large")
         value = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
@@ -1103,7 +1116,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/state":
-            self.send_json(HTTPStatus.OK, {"ok": True, "data": SERVICE.snapshot()})
+            try:
+                self.send_json(HTTPStatus.OK, {"ok": True, "data": SERVICE.snapshot()})
+            except Exception as error:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(error)})
             return
         if parsed.path == "/api/heartbeat":
             SERVICE.last_heartbeat = time.time()
@@ -1111,8 +1127,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.OK, {"ok": True})
             return
         if parsed.path == "/api/game/status":
-            status = SERVICE.game_status()
-            self.send_json(HTTPStatus.OK, {"ok": True, "game_status": status, "game_running": status != "stopped"})
+            try:
+                status = SERVICE.game_status()
+                self.send_json(HTTPStatus.OK, {"ok": True, "game_status": status, "game_running": status != "stopped"})
+            except Exception as error:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(error)})
             return
         if parsed.path == "/api/catalog":
             query = urllib.parse.parse_qs(parsed.query)

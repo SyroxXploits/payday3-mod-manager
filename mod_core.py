@@ -136,11 +136,14 @@ def scan_library(folder: Path) -> dict[str, Mod]:
 
 
 def _safe_archive_member(member: zipfile.ZipInfo) -> bool:
-    path = Path(member.filename)
-    # Reject absolute paths, parent traversal, and Unix symlinks. ZIPs from a
-    # browser are untrusted until their package manifest passes validation.
+    # ZIP names may use either slash. Normalize before checking so Windows
+    # separators cannot hide parent-directory traversal.
+    name = member.filename.replace("\\", "/")
+    path = Path(name)
     unix_mode = member.external_attr >> 16
-    return not path.is_absolute() and ".." not in path.parts and not (unix_mode and (unix_mode & 0o170000) == 0o120000)
+    if not name or path.is_absolute() or ".." in path.parts or name.startswith("//") or re.match(r"^[A-Za-z]:", name):
+        return False
+    return not (unix_mode and (unix_mode & 0o170000) == 0o120000)
 
 
 def import_package_archive(archive: Path, library: Path) -> Mod:

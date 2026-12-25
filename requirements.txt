@@ -1,0 +1,2 @@
+# Runtime uses the Python 3.12 standard library only.
+# Install build extras with: python -m pip install -r requirements-dev.txt

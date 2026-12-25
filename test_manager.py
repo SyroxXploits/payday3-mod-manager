@@ -351,6 +351,21 @@ class ImportAndCatalogueTrustTests(unittest.TestCase):
                 import_package_archive(archive, library)
             self.assertFalse((root / "escape.txt").exists())
 
+    def test_zip_backslash_and_drive_paths_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            library = root / "library"
+            library.mkdir()
+            for index, member in enumerate((r"..\escape.txt", r"C:\Windows\escape.txt")):
+                archive = root / f"unsafe-{index}.zip"
+                with zipfile.ZipFile(archive, "w") as output:
+                    output.writestr("package/mod.json", "{}")
+                    output.writestr(member, "no")
+                    output.writestr("package/payload/reviewed.pak", b"pak")
+                with self.assertRaisesRegex(ValueError, "unsafe path"):
+                    import_package_archive(archive, library)
+            self.assertFalse((root / "escape.txt").exists())
+
     def test_multiplayer_badge_requires_explicit_client_side_tag(self) -> None:
         self.assertEqual(_catalogue_scope(["PAK Mod", "Client-side"]), "multiplayer")
         self.assertEqual(_catalogue_scope(["PAK Mod", "Quality of Life"]), "offline")
@@ -447,6 +462,13 @@ class GameControlTests(unittest.TestCase):
             bad_pak.write_bytes(b"not an unreal pak")
             self.assertEqual(Service.validate_pak(bad_pak), "PAK file is incomplete")
 
+    def test_game_process_lookup_survives_missing_windows_tools(self) -> None:
+        service = object.__new__(Service)
+        service.game_starting_until = 0.0
+        with patch("modern_manager.subprocess.run", side_effect=FileNotFoundError("tasklist")):
+            self.assertEqual(Service.game_processes(), [])
+            self.assertEqual(service.game_status(), "stopped")
+
 
 class LocalServerSecurityTests(unittest.TestCase):
     @staticmethod
@@ -468,6 +490,13 @@ class LocalServerSecurityTests(unittest.TestCase):
 
     def test_native_client_without_browser_headers_is_allowed(self) -> None:
         self.assertTrue(Handler.browser_request_is_local(self.request()))
+
+    def test_negative_content_length_is_rejected(self) -> None:
+        handler = object.__new__(Handler)
+        handler.headers = {"Content-Length": "-1"}
+        handler.rfile = types.SimpleNamespace(read=lambda _length: b"{}")
+        with self.assertRaisesRegex(ValueError, "Invalid Content-Length"):
+            handler.read_json()
 
 
 if __name__ == "__main__":
