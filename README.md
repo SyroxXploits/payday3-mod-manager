@@ -1,8 +1,19 @@
 # PAYDAY 3 Mod Manager
 
+![PAYDAY 3 Mod Manager logo](webui/assets/app-logo.png)
+
 A dependency-free Windows desktop manager for locally stored PAYDAY 3 mod packages. Its modern Steam/Discord-style interface runs locally and opens as a standalone app window. It deploys a selected profile into the game folders, hashes the enabled packages, and lets a group check in to one private session before launching together.
 
 It can download supported packages from its trusted-source catalogue, but it never executes them, injects into the game, modifies matchmaking, or disables anti-cheat. It cannot make an unsafe mod safe: use only mods whose authors explicitly say they support your intended online use.
+
+## Requirements
+
+- Windows 10 or later
+- PAYDAY 3 installed through Steam
+- Microsoft Edge, used to open the local app window
+- Python 3.12 when running from source or building the executable
+- The Python standard library only at runtime (`requirements.txt`)
+- PyInstaller and Pillow from `requirements-dev.txt` when building a release
 
 ## What it supports
 
@@ -29,6 +40,12 @@ Double-click [Start Mod Manager.cmd](Start%20Mod%20Manager.cmd), or run:
 
 ```powershell
 py -3 modern_manager.py
+```
+
+### Run tests
+
+```powershell
+py -3.12 -m unittest -q
 ```
 
 ### Build the Windows executable
@@ -142,3 +159,24 @@ If you want to play without manager-deployed packages, close the game and press 
 ## Safety and scope
 
 The manager does not touch game networking, lobbies, achievements, anti-cheat, or credentials. The relay transfers no game data or mod files. It is built for consenting groups synchronizing allowed client-side content; it is not a way to force incompatible or unsafe mods into public multiplayer.
+
+## Project structure
+
+```
+modern_manager.py          Current local web UI and Windows launcher
+payday3_mod_manager.py     Legacy Tk desktop UI
+mod_core.py                Library scan, ZIP import, and safe deployment
+mod_sources.py             ModWorkshop / Nexus catalogue and installers
+relay_server.py            In-memory multiplayer manifest relay
+secure_store.py            Windows DPAPI storage for a saved Nexus key
+webui/                     HTML, CSS, JS, and app logo
+test_manager.py            Unit tests
+requirements.txt           Runtime dependency note (stdlib only)
+requirements-dev.txt       Pinned build dependencies
+PAYDAY3ModManager.spec     PyInstaller build spec
+build_release.ps1          Windows release build script
+```
+
+## License
+
+This repository does not currently include a license file on `main`. Until a license is added, reuse of the source is not granted by default.

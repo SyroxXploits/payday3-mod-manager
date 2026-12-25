@@ -13,7 +13,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 from datetime import datetime, timezone
-from tkinter import BOTH, END, LEFT, RIGHT, VERTICAL, X, Y, BooleanVar, Canvas, PhotoImage, StringVar, Tk, Toplevel, filedialog, messagebox, ttk
+from tkinter import BOTH, END, LEFT, RIGHT, VERTICAL, X, BooleanVar, Canvas, PhotoImage, StringVar, Tk, Toplevel, filedialog, messagebox, ttk
 from typing import Any, Callable
 
 from mod_core import APP_DIR, SAFE, Mod, apply_profile, build_manifest, deployment_matches, import_package_archive, scan_library
@@ -787,7 +787,8 @@ class Manager(ttk.Frame):
                         self.status_var.set("Ready.")
                 self.root.after(0, finish)
             except Exception as error:
-                self.root.after(0, lambda: messagebox.showerror("PAYDAY 3 Mod Manager", str(error)))
+                message = str(error)
+                self.root.after(0, lambda: messagebox.showerror("PAYDAY 3 Mod Manager", message))
                 def failed() -> None:
                     self.busy_bar.stop()
                     self.activity_var.set("NEEDS ATTENTION")
